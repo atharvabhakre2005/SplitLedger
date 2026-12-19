@@ -2,8 +2,9 @@ import mysql from 'mysql2/promise'
 
 export function database(test = false) {
   const production = process.env.NODE_ENV === 'production' && !test
-  if (production && ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'].some((key) => !process.env[key])) {
-    throw new Error('Set DB_HOST, DB_NAME, DB_USER and DB_PASSWORD for production')
+  const missing = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'].filter((key) => !process.env[key])
+  if (production && missing.length) {
+    throw new Error(`Missing production database variables: ${missing.join(', ')}`)
   }
   return mysql.createPool({
     host: test ? '127.0.0.1' : (process.env.DB_HOST || '127.0.0.1'),
