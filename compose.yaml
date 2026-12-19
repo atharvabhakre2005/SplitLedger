@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: --skip-log-bin
+    environment:
+      MYSQL_ROOT_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - ledger:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+volumes:
+  ledger:
